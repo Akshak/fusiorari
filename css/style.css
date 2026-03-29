@@ -1,0 +1,251 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/* BODY + SFONDO ANIMATO */
+body {
+  min-height: 100vh;
+  background: linear-gradient(130deg, #0f2027, #203a43, #2c5364);
+  background-size: 300% 300%;
+  animation: aurora 15s ease infinite;
+  color: white;
+  padding: 40px 20px;
+  transition: 0.5s;
+}
+
+/* Animazione sfondo */
+@keyframes aurora {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+header h1 {
+  font-size: 2.8rem;
+  font-weight: 600;
+  background: linear-gradient(90deg, #00f5ff, #ff00c8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header p {
+  opacity: 0.8;
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+/* MAIN */
+main {
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* FORM */
+form {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+form input {
+  padding: 14px 25px;
+  width: 320px;
+  border-radius: 50px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  backdrop-filter: blur(10px);
+  transition: 0.4s;
+}
+
+form input::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+form input:focus {
+  box-shadow: 0 0 15px #00f5ff;
+  transform: scale(1.05);
+}
+
+form button {
+  padding: 14px 30px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 1px;
+  background: linear-gradient(45deg, #00f5ff, #ff00c8);
+  color: white;
+  transition: 0.4s;
+}
+
+form button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px #ff00c8, 0 0 40px #00f5ff;
+}
+
+/* ERROR */
+.error {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #ff4d6d;
+  font-weight: bold;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0% { transform: translateX(-5px); }
+  25% { transform: translateX(5px); }
+  50% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+/* TITOLI SEZIONE */
+h2 {
+  margin: 50px 0 20px 0;
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+/* TABELLE GLASS */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 40px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  transform: perspective(1000px);
+  transition: 0.4s;
+}
+
+table:hover {
+  transform: perspective(1000px) rotateX(3deg) rotateY(-3deg) scale(1.01);
+}
+
+thead {
+  background: rgba(255,255,255,0.1);
+}
+
+th {
+  padding: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+td {
+  padding: 18px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+tbody tr:hover {
+  background: linear-gradient(90deg, rgba(0,245,255,0.2), rgba(255,0,200,0.2));
+  transform: scale(1.02);
+}
+
+/* CITY CARD */
+.city-card {
+  margin-top: 30px;
+  padding: 25px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  text-align: center;
+  display: none;
+  animation: fadeInCard 0.6s ease;
+}
+
+.city-card img:first-of-type {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.city-card img:last-of-type {
+  width: 80px;
+  margin-bottom: 15px;
+}
+
+.city-card h3 {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.city-card p {
+  margin: 5px 0;
+  opacity: 0.9;
+}
+
+@keyframes fadeInCard {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* MAPPA */
+#map {
+  height: 400px;
+  margin-top: 40px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+/* AUTOCOMPLETE */
+#suggestions {
+  max-width: 320px;
+  margin: auto;
+  margin-top: -20px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#suggestions div {
+  padding: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#suggestions div:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+
+  header h1 {
+    font-size: 2rem;
+  }
+
+  form input {
+    width: 90%;
+  }
+
+  table {
+    font-size: 14px;
+  }
+
+}

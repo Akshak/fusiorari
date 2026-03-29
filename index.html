@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Fusi Orari del Mondo</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+</head>
+
+<body>
+
+<header>
+  <h1>🌏 Fusi Orari del Mondo</h1>
+  <p>Città principali + ricerca globale</p>
+
+  <button id="darkModeToggle">🌙 Dark Mode</button>
+</header>
+
+<main>
+
+<button id="myLocation">📍 Usa la mia posizione</button>
+
+<form id="searchForm">
+<input type="text" id="search" placeholder="Cerca una città (es: Milano, Roma, Berlino)..." required>
+<button type="submit">Cerca</button>
+</form>
+
+<div id="suggestions"></div>
+
+<div class="error" id="error"></div>
+
+<h2>🌍 Città Principali</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>🗺️ Località</th>
+<th>⏰ Ora Locale</th>
+<th>🕒 Fuso Orario</th>
+<th>⭐</th>
+</tr>
+</thead>
+
+<tbody id="mainCities"></tbody>
+
+</table>
+
+<h2>⭐ Preferiti</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>🗺️ Località</th>
+<th>⏰ Ora Locale</th>
+<th>🕒 Fuso Orario</th>
+</tr>
+</thead>
+
+<tbody id="favorites"></tbody>
+
+</table>
+
+<h2>🔎 Risultato Ricerca</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>🗺️ Località</th>
+<th>⏰ Ora Locale</th>
+<th>🕒 Fuso Orario</th>
+</tr>
+</thead>
+
+<tbody id="searchResult"></tbody>
+
+</table>
+
+<div id="cityInfo" class="city-card"></div>
+
+<div id="map"></div>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ELEMENTI
+
+const form = document.getElementById("searchForm");
+const searchBox = document.getElementById("search");
+const errorDiv = document.getElementById("error");
+const mainTbody = document.getElementById("mainCities");
+const searchTbody = document.getElementById("searchResult");
+const cityInfoDiv = document.getElementById("cityInfo");
+const suggestions = document.getElementById("suggestions");
+const favoritesTbody = document.getElementById("favorites");
+
+let map;
+let marker;
+
+// DARK MODE
+
+document.getElementById("darkModeToggle").onclick = () => {
+document.body.classList.toggle("dark");
+};
+
+// GEOLOCALIZZAZIONE
+
+document.getElementById("myLocation").onclick = () => {
+
+navigator.geolocation.getCurrentPosition(position => {
+
+const lat = position.coords.latitude;
+const lon = position.coords.longitude;
+
+loadMap(lat,lon,"La tua posizione");
+
+});
+
+};
+
+// CITTÀ PRINCIPALI
+
+const mainCities = [
+
+{ city:"Roma",country:"Italia",timezone:"Europe/Rome"},
+{ city:"New York",country:"USA",timezone:"America/New_York"},
+{ city:"Tokyo",country:"Giappone",timezone:"Asia/Tokyo"},
+{ city:"Londra",country:"Regno Unito",timezone:"Europe/London"},
+{ city:"Sydney",country:"Australia",timezone:"Australia/Sydney"},
+{ city:"Dubai",country:"Emirati Arabi Uniti",timezone:"Asia/Dubai"}
+
+];
+
+// CREA RIGA
+
+function createRow(tbody,city,country,timezone,favorite=false){
+
+const row = document.createElement("tr");
+
+const cityCell = document.createElement("td");
+const timeCell = document.createElement("td");
+const zoneCell = document.createElement("td");
+
+cityCell.textContent = city + ", " + country;
+zoneCell.textContent = timezone;
+
+row.appendChild(cityCell);
+row.appendChild(timeCell);
+row.appendChild(zoneCell);
+
+if(!favorite){
+
+const favCell = document.createElement("td");
+
+const star = document.createElement("button");
+star.textContent="⭐";
+
+star.onclick = () => {
+
+createRow(favoritesTbody,city,country,timezone,true);
+
+};
+
+favCell.appendChild(star);
+row.appendChild(favCell);
+
+}
+
+tbody.appendChild(row);
+
+function updateTime(){
+
+const now = new Date();
+
+timeCell.textContent = now.toLocaleString("it-IT",{
+
+timeZone:timezone,
+hour:"2-digit",
+minute:"2-digit",
+second:"2-digit",
+day:"2-digit",
+month:"2-digit",
+year:"numeric"
+
+});
+
+}
+
+updateTime();
+setInterval(updateTime,1000);
+
+}
+
+// CARICA CITTÀ
+
+mainCities.forEach(place => {
+
+createRow(mainTbody,place.city,place.country,place.timezone);
+
+});
+
+// AUTOCOMPLETE
+
+searchBox.addEventListener("input",async ()=>{
+
+const city = searchBox.value.trim();
+
+if(city.length < 3){
+suggestions.innerHTML="";
+return;
+}
+
+const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=5&language=it`);
+
+const data = await response.json();
+
+suggestions.innerHTML="";
+
+if(!data.results) return;
+
+data.results.forEach(place=>{
+
+const div = document.createElement("div");
+
+div.textContent = `${place.name}, ${place.country}`;
+
+div.onclick=()=>{
+searchBox.value = place.name;
+suggestions.innerHTML="";
+};
+
+suggestions.appendChild(div);
+
+});
+
+});
+
+// RICERCA
+
+form.addEventListener("submit",async function(e){
+
+e.preventDefault();
+
+const city = searchBox.value.trim();
+
+if(!city) return;
+
+errorDiv.textContent="";
+searchTbody.innerHTML="";
+cityInfoDiv.style.display="none";
+
+try{
+
+const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=it`);
+
+const data = await response.json();
+
+if(!data.results) throw new Error();
+
+const place = data.results[0];
+
+createRow(searchTbody,place.name,place.country,place.timezone,true);
+
+// METEO
+
+const weather = await fetch(
+`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current_weather=true`
+);
+
+const weatherData = await weather.json();
+const w = weatherData.current_weather;
+
+// FOTO
+
+const imageUrl = `https://source.unsplash.com/800x400/?${place.name},city`;
+
+// BANDIERA
+
+const flagUrl = `https://flagsapi.com/${place.country_code}/flat/64.png`;
+
+cityInfoDiv.innerHTML=`
+
+<img src="${imageUrl}">
+<h3>${place.name}, ${place.country}</h3>
+<img src="${flagUrl}">
+
+<p>🌡️ Temperatura: ${w.temperature}°C</p>
+<p>💨 Vento: ${w.windspeed} km/h</p>
+<p>Popolazione: ${place.population ? place.population.toLocaleString() : "N/D"}</p>
+<p>Latitudine: ${place.latitude}</p>
+<p>Longitudine: ${place.longitude}</p>
+<p>Fuso Orario: ${place.timezone}</p>
+
+`;
+
+cityInfoDiv.style.display="block";
+
+loadMap(place.latitude,place.longitude,place.name);
+
+}catch{
+
+errorDiv.textContent="⚠️ Città non trovata";
+
+}
+
+});
+
+// MAPPA
+
+function loadMap(lat,lon,name){
+
+if(!map){
+
+map = L.map("map").setView([lat,lon],10);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+
+maxZoom:19
+
+}).addTo(map);
+
+}
+
+if(marker) map.removeLayer(marker);
+
+marker = L.marker([lat,lon])
+.addTo(map)
+.bindPopup(name)
+.openPopup();
+
+map.setView([lat,lon],10);
+
+}
+
+</script>
+
+</body>
+</html>
